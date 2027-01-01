@@ -4,7 +4,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My 3D Sunflower 🌻</title>
+<title>3D Realistic Sunflower 🌻</title>
+
+<!-- Three.js module configuration -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
 
 <style>
 * {
@@ -16,8 +26,7 @@
 body {
   overflow: hidden;
   font-family: Georgia, serif;
-  background: radial-gradient(circle, #174b2b, #06150e);
-  color: white;
+  background: #071b11;
 }
 
 #scene {
@@ -25,30 +34,44 @@ body {
   height: 100vh;
 }
 
+canvas {
+  display: block;
+}
+
 h1 {
   position: absolute;
   top: 25px;
   width: 100%;
   text-align: center;
-  color: #ffdc52;
-  font-size: clamp(25px, 5vw, 42px);
-  text-shadow: 0 0 20px orange;
+  color: #ffdb55;
+  font-size: clamp(23px, 4vw, 42px);
+  text-shadow: 0 0 15px #e8a51a;
+  pointer-events: none;
+}
+
+.subtitle {
+  position: absolute;
+  top: 85px;
+  width: 100%;
+  text-align: center;
+  color: #e5e9b4;
+  font-size: 14px;
   pointer-events: none;
 }
 
 .message {
   position: absolute;
-  bottom: 85px;
+  bottom: 100px;
   width: 100%;
   text-align: center;
-  color: #ffe9a0;
+  color: #ffe6a0;
   font-size: 19px;
   pointer-events: none;
 }
 
 .controls {
   position: absolute;
-  bottom: 25px;
+  bottom: 30px;
   width: 100%;
   display: flex;
   justify-content: center;
@@ -56,55 +79,76 @@ h1 {
 }
 
 button {
-  padding: 12px 22px;
   border: none;
-  border-radius: 25px;
-  background: #ffc928;
-  color: #382000;
+  padding: 13px 22px;
+  border-radius: 30px;
+  background: linear-gradient(135deg, #ffe45c, #e99a08);
+  color: #352000;
   font-weight: bold;
+  font-size: 14px;
   cursor: pointer;
+  box-shadow: 0 5px 15px #0005;
 }
 
 button:hover {
-  background: #fff1a1;
+  transform: scale(1.07);
+  background: #fff2a3;
 }
 
-#hint {
+#loading {
   position: absolute;
-  top: 85px;
+  top: 50%;
   width: 100%;
   text-align: center;
-  font-size: 13px;
-  color: #c8e6b9;
+  color: #ffe58a;
   pointer-events: none;
+}
+
+#loading.hidden {
+  display: none;
 }
 </style>
 </head>
 
 <body>
 
-<h1>🌻 My Beautiful 3D Sunflower 🌻</h1>
-<div id="hint">Drag to rotate • Scroll to zoom</div>
+<h1>🌻 My 3D Sunflower 🌻</h1>
+
+<div class="subtitle">
+A beautiful flower made with love ❤️
+</div>
+
+<div id="loading">Growing your sunflower... 🌱</div>
+
 <div id="scene"></div>
 
 <div class="message">
-  You are my sunshine ❤️
+You are my sunshine ❤️
 </div>
 
 <div class="controls">
-  <button id="bloom">Bloom 🌻</button>
-  <button id="rotate">Pause Rotation</button>
+  <button id="bloom">🌻 Bloom Flower</button>
+  <button id="rotation">Pause Rotation</button>
 </div>
 
 <script type="module">
-import * as THREE from
-'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+import * as THREE from 'three';
 
 import { OrbitControls } from
-'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+'three/addons/controls/OrbitControls.js';
+
+// --------------------------------
+// SCENE
+// --------------------------------
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x102c1c);
+
+scene.background = new THREE.Color(0x102b1b);
+
+scene.fog = new THREE.Fog(0x102b1b, 12, 25);
+
+// CAMERA
 
 const camera = new THREE.PerspectiveCamera(
   45,
@@ -113,271 +157,464 @@ const camera = new THREE.PerspectiveCamera(
   100
 );
 
-camera.position.set(0, 2.8, 9);
+camera.position.set(0, 2.5, 9);
+
+// RENDERER
 
 const renderer = new THREE.WebGLRenderer({
   antialias: true
 });
 
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(
+  window.innerWidth,
+  window.innerHeight
+);
+
+renderer.setPixelRatio(
+  Math.min(window.devicePixelRatio, 2)
+);
+
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+renderer.shadowMap.type =
+THREE.PCFSoftShadowMap;
+
+renderer.outputColorSpace =
+THREE.SRGBColorSpace;
+
+renderer.toneMapping =
+THREE.ACESFilmicToneMapping;
+
 renderer.toneMappingExposure = 1.3;
 
-document.getElementById('scene').appendChild(renderer.domElement);
+document.getElementById('scene')
+.appendChild(renderer.domElement);
 
-const controls = new OrbitControls(camera, renderer.domElement);
+// CONTROLS
+
+const controls = new OrbitControls(
+  camera,
+  renderer.domElement
+);
+
 controls.enableDamping = true;
-controls.target.set(0, 1.5, 0);
+controls.dampingFactor = 0.05;
+
+controls.target.set(0, 1.8, 0);
+
 controls.minDistance = 4;
 controls.maxDistance = 15;
 
-// Lighting
-scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+// --------------------------------
+// LIGHTS
+// --------------------------------
 
-const sun = new THREE.DirectionalLight(0xffe6a0, 3);
-sun.position.set(4, 8, 5);
-sun.castShadow = true;
-scene.add(sun);
+const ambient = new THREE.AmbientLight(
+  0xffffff,
+  1.5
+);
 
-const fill = new THREE.PointLight(0xffbb40, 60, 20);
-fill.position.set(-4, 4, 3);
-scene.add(fill);
+scene.add(ambient);
 
-// Ground
+const sunlight = new THREE.DirectionalLight(
+  0xffe7a0,
+  3
+);
+
+sunlight.position.set(5, 8, 6);
+
+sunlight.castShadow = true;
+
+scene.add(sunlight);
+
+const warmLight = new THREE.PointLight(
+  0xffbb45,
+  45,
+  15
+);
+
+warmLight.position.set(-3, 4, 4);
+
+scene.add(warmLight);
+
+// --------------------------------
+// GROUND
+// --------------------------------
+
 const ground = new THREE.Mesh(
   new THREE.CircleGeometry(30, 64),
   new THREE.MeshStandardMaterial({
-    color: 0x123b20,
+    color: 0x173c24,
     roughness: 1
   })
 );
 
 ground.rotation.x = -Math.PI / 2;
-ground.position.y = -1.1;
+ground.position.y = -1.2;
 ground.receiveShadow = true;
+
 scene.add(ground);
 
-// Flower group
+// --------------------------------
+// FLOWER GROUP
+// --------------------------------
+
 const flower = new THREE.Group();
-flower.position.y = 0.7;
+
+flower.position.y = 0.3;
+
 scene.add(flower);
 
-// Stem
-const stemCurve = new THREE.CatmullRomCurve3([
+// --------------------------------
+// STEM
+// --------------------------------
+
+const stemPoints = [
   new THREE.Vector3(0, 0, 0),
-  new THREE.Vector3(0.12, -0.8, 0),
-  new THREE.Vector3(-0.05, -1.6, 0),
-  new THREE.Vector3(0.05, -2.3, 0)
-]);
+  new THREE.Vector3(0.08, -0.5, 0),
+  new THREE.Vector3(-0.08, -1.1, 0),
+  new THREE.Vector3(0.05, -1.8, 0),
+  new THREE.Vector3(0, -2.5, 0)
+];
+
+const stemCurve = new THREE.CatmullRomCurve3(
+  stemPoints
+);
+
+const stemGeometry = new THREE.TubeGeometry(
+  stemCurve,
+  40,
+  0.085,
+  12,
+  false
+);
+
+const stemMaterial =
+new THREE.MeshStandardMaterial({
+  color: 0x287a32,
+  roughness: 0.8
+});
 
 const stem = new THREE.Mesh(
-  new THREE.TubeGeometry(stemCurve, 32, 0.075, 10, false),
-  new THREE.MeshStandardMaterial({
-    color: 0x28752b,
-    roughness: 0.8
-  })
+  stemGeometry,
+  stemMaterial
 );
+
+stem.castShadow = true;
 
 flower.add(stem);
 
-// Leaves
-function createLeaf(side, height) {
+// --------------------------------
+// LEAVES
+// --------------------------------
+
+function makeLeaf(x, y, angle, size) {
+
+  const leafGroup = new THREE.Group();
+
+  const leafMaterial =
+  new THREE.MeshStandardMaterial({
+    color: 0x398c31,
+    roughness: 0.7,
+    side: THREE.DoubleSide
+  });
+
   const leaf = new THREE.Mesh(
-    new THREE.SphereGeometry(1, 24, 16),
-    new THREE.MeshStandardMaterial({
-      color: 0x399d38,
-      roughness: 0.7
-    })
+    new THREE.SphereGeometry(1, 32, 20),
+    leafMaterial
   );
 
-  leaf.position.set(side * 0.42, height, 0);
-  leaf.scale.set(0.55, 0.12, 0.22);
-  leaf.rotation.z = side * -0.4;
-  flower.add(leaf);
+  leaf.scale.set(size, 0.12, 0.32);
+
+  leaf.position.x = x > 0 ? size * 0.5 : -size * 0.5;
+
+  leaf.rotation.z = angle;
+
+  leafGroup.add(leaf);
 
   const vein = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.009, 0.009, 0.8, 8),
+    new THREE.CylinderGeometry(
+      0.012,
+      0.012,
+      size * 1.5,
+      8
+    ),
     new THREE.MeshStandardMaterial({
-      color: 0x9cce60
+      color: 0xb3d86c
     })
   );
 
-  vein.position.copy(leaf.position);
-  vein.rotation.z = Math.PI / 2 + side * -0.4;
-  flower.add(vein);
+  vein.rotation.z = Math.PI / 2 + angle;
+
+  leafGroup.add(vein);
+
+  leafGroup.position.set(x, y, 0);
+
+  flower.add(leafGroup);
 }
 
-createLeaf(-1, -1.1);
-createLeaf(1, -1.65);
+makeLeaf(-0.02, -0.9, 0.5, 0.65);
+makeLeaf(0.02, -1.55, -0.5, 0.65);
 
-// Flower head
+// --------------------------------
+// FLOWER HEAD
+// --------------------------------
+
 const head = new THREE.Group();
+
+head.position.set(0, 0, 0);
+
 flower.add(head);
 
-// Petals
-const petalMaterial = new THREE.MeshStandardMaterial({
-  color: 0xffc526,
-  roughness: 0.48,
-  metalness: 0.02,
-  side: THREE.DoubleSide
-});
-
-const petalGeometry = new THREE.SphereGeometry(
-  1, 24, 16
-);
+// --------------------------------
+// PETALS
+// --------------------------------
 
 const petals = [];
 
-for (let layer = 0; layer < 2; layer++) {
+const petalGeometry =
+new THREE.SphereGeometry(
+  1,
+  32,
+  20
+);
+
+for (let layer = 0; layer < 3; layer++) {
+
   const count = 20;
 
   for (let i = 0; i < count; i++) {
+
     const angle =
-      (i / count) * Math.PI * 2 +
-      layer * Math.PI / count;
+    (i / count) * Math.PI * 2 +
+    layer * 0.10;
+
+    const petalMaterial =
+    new THREE.MeshStandardMaterial({
+      color:
+      layer === 0 ? 0xeaa008 :
+      layer === 1 ? 0xffc629 :
+      0xffe45b,
+
+      roughness: 0.5,
+      metalness: 0.02
+    });
 
     const petal = new THREE.Mesh(
       petalGeometry,
-      petalMaterial.clone()
+      petalMaterial
     );
 
-    petal.material.color.set(
-      layer === 0 ? 0xffc526 : 0xffdf48
+    petal.scale.set(
+      0.22,
+      0.72,
+      0.10
     );
 
-    petal.scale.set(0.24, 0.75, 0.12);
+    const radius = 0.58 + layer * 0.04;
+
     petal.position.set(
-      Math.cos(angle) * 0.62,
-      Math.sin(angle) * 0.62,
-      layer * 0.05
+      Math.cos(angle) * radius,
+      Math.sin(angle) * radius,
+      layer * 0.04
     );
 
-    petal.rotation.z = angle - Math.PI / 2;
-    petal.rotation.x = -0.15;
+    petal.rotation.z =
+    angle - Math.PI / 2;
+
+    petal.rotation.x = -0.12;
+
     petal.castShadow = true;
 
-    petal.userData.originalScale = petal.scale.clone();
-    petal.scale.set(0, 0, 0);
+    const originalScale = petal.scale.clone();
+
+    petal.scale.set(0.001, 0.001, 0.001);
+
+    petals.push({
+      mesh: petal,
+      originalScale: originalScale
+    });
 
     head.add(petal);
-    petals.push(petal);
   }
 }
 
-// Flower center
+// --------------------------------
+// BROWN FLOWER CENTER
+// --------------------------------
+
+const centerMaterial =
+new THREE.MeshStandardMaterial({
+  color: 0x63300e,
+  roughness: 0.95
+});
+
 const center = new THREE.Mesh(
-  new THREE.SphereGeometry(0.57, 48, 48),
-  new THREE.MeshStandardMaterial({
-    color: 0x59300e,
-    roughness: 0.95
-  })
+  new THREE.SphereGeometry(
+    0.57,
+    48,
+    48
+  ),
+  centerMaterial
 );
 
-center.scale.set(1, 1, 0.55);
-center.position.z = 0.12;
+center.scale.set(1, 1, 0.5);
+
+center.position.z = 0.16;
+
 center.castShadow = true;
+
 head.add(center);
 
-// Tiny seed details
-const seedMaterial = new THREE.MeshStandardMaterial({
-  color: 0x241207,
+// --------------------------------
+// SUNFLOWER SEEDS
+// --------------------------------
+
+const seedMaterial =
+new THREE.MeshStandardMaterial({
+  color: 0x241108,
   roughness: 0.9
 });
 
-for (let i = 0; i < 220; i++) {
-  const radius = 0.53 * Math.sqrt((i + 0.5) / 220);
+const seedGold =
+new THREE.MeshStandardMaterial({
+  color: 0xb17a28,
+  roughness: 0.8
+});
+
+for (let i = 0; i < 280; i++) {
+
+  const radius =
+  0.52 * Math.sqrt((i + 0.5) / 280);
+
   const angle = i * 2.39996;
 
   const x = radius * Math.cos(angle);
   const y = radius * Math.sin(angle);
 
-  const seed = new THREE.Mesh(
-    new THREE.SphereGeometry(0.018, 8, 8),
-    seedMaterial
+  const z =
+  0.16 +
+  0.28 *
+  Math.sqrt(
+    Math.max(
+      0,
+      1 - (x*x + y*y) / (0.57*0.57)
+    )
   );
 
-  seed.position.set(x, y, 0.12 + 0.31 *
-    Math.sqrt(1 - (x*x + y*y) / (0.57*0.57)));
+  const seed = new THREE.Mesh(
+    new THREE.SphereGeometry(
+      0.018,
+      8,
+      8
+    ),
+    i % 4 === 0 ? seedGold : seedMaterial
+  );
+
+  seed.position.set(x, y, z);
 
   head.add(seed);
 }
 
-// Bloom animation
-let blooming = true;
-let bloomProgress = 0;
+// --------------------------------
+// BLOOM ANIMATION
+// --------------------------------
+
+let bloomAmount = 0;
+let targetBloom = 1;
+
+function bloomFlower() {
+  bloomAmount = 0;
+  targetBloom = 1;
+}
+
+document.getElementById('bloom')
+.addEventListener('click', bloomFlower);
+
+// --------------------------------
+// ROTATION CONTROL
+// --------------------------------
+
 let rotating = true;
 
-document.getElementById('bloom').addEventListener(
-  'click',
-  () => {
-    bloomProgress = 0;
-    blooming = true;
-  }
-);
+const rotationButton =
+document.getElementById('rotation');
 
-document.getElementById('rotate').addEventListener(
-  'click',
-  (event) => {
-    rotating = !rotating;
-    event.target.textContent = rotating
-      ? 'Pause Rotation'
-      : 'Start Rotation';
-  }
-);
+rotationButton.addEventListener('click', () => {
 
-// Animation
+  rotating = !rotating;
+
+  rotationButton.textContent =
+  rotating
+  ? 'Pause Rotation'
+  : 'Start Rotation';
+});
+
+// --------------------------------
+// ANIMATION
+// --------------------------------
+
 const clock = new THREE.Clock();
 
 function animate() {
+
   requestAnimationFrame(animate);
 
   const elapsed = clock.getElapsedTime();
 
-  if (blooming) {
-    bloomProgress = Math.min(
-      1,
-      bloomProgress + 0.012
-    );
+  bloomAmount +=
+  (targetBloom - bloomAmount) * 0.035;
 
-    const progress = 1 - Math.pow(
-      1 - bloomProgress, 3
-    );
+  const scale =
+  1 - Math.pow(1 - bloomAmount, 3);
 
-    petals.forEach((petal) => {
-      petal.scale.copy(
-        petal.userData.originalScale
-      ).multiplyScalar(progress);
-    });
+  petals.forEach((item) => {
 
-    if (bloomProgress >= 1) blooming = false;
-  }
+    item.mesh.scale.copy(
+      item.originalScale
+    ).multiplyScalar(scale);
+
+  });
 
   if (rotating) {
-    head.rotation.y = Math.sin(elapsed * 0.5) * 0.12;
+
+    head.rotation.y =
+    Math.sin(elapsed * 0.45) * 0.15;
+
+    flower.rotation.z =
+    Math.sin(elapsed * 0.7) * 0.025;
   }
 
-  flower.rotation.z = Math.sin(elapsed * 0.7) * 0.035;
-
   controls.update();
+
   renderer.render(scene, camera);
 }
 
+// START
+
 animate();
 
-// Responsive screen
+document.getElementById('loading')
+.classList.add('hidden');
+
+// --------------------------------
+// RESPONSIVE SCREEN
+// --------------------------------
+
 window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
+
+  camera.aspect =
+  window.innerWidth / window.innerHeight;
+
   camera.updateProjectionMatrix();
 
   renderer.setSize(
     window.innerWidth,
     window.innerHeight
   );
+
 });
+
 </script>
 
 </body>
